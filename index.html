@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Точка роста</title>
+<meta name="claude:search" content="Сайт-приложение для подростков о работе и росте в родном городе. Показывает, какие специалисты нужны городу, карьерные лестницы от первой работы до самого верха с отметкой мнимого потолка, задачи и стажировки от местных компаний и личный план. Тёмно-зелёная шапка с иллюстрацией лестницы-ростка, нижнее меню вкладок. Карьерный навигатор, профориентация, карта спроса.">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Точка роста">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#10261d,#e6f1eb);--soft:light-dark(#566a61,#9db3a8);--card:light-dark(#f1f6f2,#12261d);--line:light-dark(#dbe5df,#213d31);--main:#0f3d2e;--lime:#c8f169;--acc:#ff5a36}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:620px;margin:0 auto;min-height:100%;padding-bottom:90px}
+.top{background:var(--main);color:#fff;padding:14px 18px 0;padding-top:max(14px,env(safe-area-inset-top,0px))}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:700;font-size:17px;white-space:nowrap}
+.city{display:flex;align-items:center;gap:6px;background:#ffffff1f;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.city input{background:transparent;border:0;color:#fff;width:7em;font-size:16px;padding:6px 0}
+.city input:focus{outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:14px}
+.hero h1{font-size:clamp(24px,6vw,34px);padding-bottom:20px}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero svg{width:100%;height:auto;display:block}
+main{padding:20px 18px}
+.view[hidden]{display:none}
+.muted{color:var(--soft)}
+.lead{margin:6px 0 16px}
+.h2{font-size:24px}
+.sec{font-size:19px;margin:26px 0 12px}
+.dem{display:grid;gap:10px}
+.dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:0;border-radius:14px;padding:12px 14px;text-align:left;width:100%}
+.dm b{font-weight:700}
+.dm .n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc)}
+.dm .tr{grid-column:1/-1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.dm .tr i{display:block;height:100%;background:var(--main);border-radius:9px}
+:root[data-theme=dark] .dm .tr i{background:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dm .tr i{background:var(--lime)}}
+.dm small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.new{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.nw{background:var(--lime);color:#173a14;border-radius:14px;padding:12px 14px}
+.nw b{display:block;font-weight:700}
+.nw span{font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px 6px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff}
+.myth{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.myth b{color:var(--acc)}
+.lad{list-style:none;margin:0;padding:0;position:relative}
+.lad:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:4px;background:var(--line);border-radius:4px}
+.lv{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:0 0 16px}
+.dot{width:42px;height:42px;border-radius:50%;background:var(--card);border:4px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;position:relative;z-index:1}
+.lv.hi .dot{background:var(--main);border-color:var(--main);color:#fff}
+.lv.peak .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+.box{border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.lv.hi .box{border-color:var(--main)}
+.lv.peak .box{border-color:var(--acc)}
+.box h3{font-family:Inter,sans-serif;font-size:17px;font-weight:700;line-height:1.3}
+.box p{margin:4px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--card)}
+.pill.inf{background:#d3f3ee;color:#0d4a40}
+.ceil{display:flex;align-items:center;gap:10px;margin:2px 0 18px;color:var(--acc);font-weight:700;font-size:14px}
+.ceil:before,.ceil:after{content:"";flex:1;border-top:3px dashed var(--acc)}
+.add{margin-top:6px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:46px;font-weight:600}
+.btn.sm{padding:8px 12px;min-height:42px;font-size:14px}
+.btn.on{background:var(--main)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.list{display:grid;gap:12px}
+.op{border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+.tag{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--lime);color:#173a14}
+.tag.k{background:#ffd9cc;color:#6b1d08}.tag.s{background:#cfe0ff;color:#12306b}
+.op h3{font-family:Inter,sans-serif;font-size:17px;font-weight:700;line-height:1.3}
+.op p{margin:0}
+.op .btn{justify-self:start}
+.who{font-size:14px;font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px}
+.step input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin-top:2px}
+.step label{flex:1;cursor:pointer}
+.step.done label{text-decoration:line-through;color:var(--soft)}
+.step .x{background:none;border:0;color:var(--soft);font-size:22px;width:44px;height:44px;margin:-10px -10px -10px 0}
+.goal{background:var(--main);color:#fff;border-radius:16px;padding:16px;display:grid;gap:4px}
+.goal .muted{color:#cfe3d8}
+.goal h3{font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.f{flex:1}
+.f input{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
+.biz{background:var(--card);border-radius:16px;padding:16px;margin-top:22px}
+.biz h3{font-size:17px;margin-bottom:6px}
+.note{font-size:13px;color:var(--soft);margin-top:16px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tab{background:none;border:0;padding:8px 2px 10px;min-height:62px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="bar">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#c8f169"/><path d="M14 22V12" stroke="#0f3d2e" stroke-width="2.5" stroke-linecap="round"/><path d="M14 14c0-4 3-6 6-6 0 4-3 6-6 6zM14 16c0-3-2-5-5-5 0 3 2 5 5 5z" fill="#0f3d2e"/></svg>Точка роста</div>
+    <label class="city" for="city">Город <input id="city" value="Мой город" autocomplete="off"></label>
+  </div>
+  <div class="hero" id="hero">
+    <h1>Потолок выше, <em>чем ты думаешь</em></h1>
+    <svg viewBox="0 0 220 170" role="img" aria-label="Лестница из ступеней-домов, на вершине растёт росток, пунктир показывает мнимый потолок">
+      <path d="M0 170 Q60 120 120 140 T220 120 V170Z" fill="#2c7d5a"/>
+      <g>
+        <rect x="18" y="128" width="40" height="42" fill="#e9f3ec"/><rect x="58" y="104" width="40" height="66" fill="#d6e8dd"/>
+        <rect x="98" y="80" width="40" height="90" fill="#e9f3ec"/><rect x="138" y="56" width="40" height="114" fill="#d6e8dd"/>
+        <rect x="178" y="32" width="42" height="138" fill="#e9f3ec"/>
+      </g>
+      <g fill="#0f3d2e" opacity=".5"><rect x="30" y="140" width="7" height="7"/><rect x="70" y="116" width="7" height="7"/><rect x="70" y="132" width="7" height="7"/><rect x="110" y="92" width="7" height="7"/><rect x="110" y="110" width="7" height="7"/><rect x="150" y="70" width="7" height="7"/><rect x="150" y="88" width="7" height="7"/><rect x="192" y="46" width="7" height="7"/><rect x="192" y="64" width="7" height="7"/></g>
+      <path d="M8 96 H212" stroke="#ff5a36" stroke-width="3" stroke-dasharray="7 6"/>
+      <text x="10" y="90" fill="#ff5a36" font-family="Inter,sans-serif" font-size="11" font-weight="700">«максимум»</text>
+      <path d="M199 32 V10" stroke="#c8f169" stroke-width="4" stroke-linecap="round"/>
+      <path d="M199 18 C199 6 208 0 219 0 C219 12 210 18 199 18Z" fill="#c8f169"/>
+      <path d="M199 24 C199 14 192 8 182 8 C182 18 189 24 199 24Z" fill="#a6d64a"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="v-dem" aria-label="Кто нужен городу">
+    <h2 class="h2">Кто нужен городу прямо сейчас</h2>
+    <p class="muted lead">Работа здесь есть, просто о ней не пишут в соцсетях. Нажми на сферу, чтобы увидеть, до какого уровня в ней можно дорасти.</p>
+    <div class="dem" id="dem"></div>
+    <h3 class="sec">Профессии, которых в городе ещё нет</h3>
+    <p class="muted lead" style="margin-top:-4px">На эти места нет конкурентов: кто начнёт первым, тот и задаст планку.</p>
+    <div class="new" id="new"></div>
+    <p class="note">Цифры и сферы — пример. В рабочей версии их заполняют местные компании, центр занятости и акимат.</p>
+  </section>
+
+  <section class="view" id="v-lad" aria-label="Карьерные лестницы" hidden>
+    <h2 class="h2">Как далеко можно вырасти</h2>
+    <p class="muted lead">Все видят первые две ступени. Мы показываем всю лестницу, и почти все её ступени — в твоём городе и регионе.</p>
+    <div class="chips" id="ladChips" role="tablist" aria-label="Профессии"></div>
+    <div class="myth" id="myth"></div>
+    <ol class="lad" id="lad"></ol>
+  </section>
+
+  <section class="view" id="v-try" aria-label="Попробовать" hidden>
+    <h2 class="h2">Попробуй уже сейчас</h2>
+    <p class="muted lead">Местные компании дают подросткам реальные задачи, стажировки и «день в профессии». Это первая ступень и знакомство с теми, кто тебя потом наймёт.</p>
+    <div class="chips" id="tryChips"></div>
+    <div class="list" id="tries"></div>
+    <div class="biz">
+      <h3>Для компаний и предпринимателей</h3>
+      <p class="muted" style="margin:0">Вам нужны люди, а молодёжь не знает, что вы существуете. Опубликуйте здесь свою задачу, стажировку или день открытых дверей и вырастите себе сотрудников заранее.</p>
+    </div>
+    <p class="note">Задачи и компании — примеры.</p>
+  </section>
+
+  <section class="view" id="v-plan" aria-label="Мой план" hidden>
+    <h2 class="h2" style="margin-bottom:14px">Мой план</h2>
+    <div class="goal" id="goal"></div>
+    <h3 class="sec">Что я делаю</h3>
+    <ul class="steps" id="plan"></ul>
+    <div class="row">
+      <label class="f" for="newStep"><span class="muted" style="font-size:13px">Свой шаг</span><input id="newStep" placeholder="Например: поговорить с главным энергетиком города"></label>
+      <button class="btn" id="addStep">Добавить</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="tabs" aria-label="Разделы"><div>
+  <button class="tab" data-v="dem"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Спрос</button>
+  <button class="tab" data-v="lad"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4V4"/></svg>Лестницы</button>
+  <button class="tab" data-v="try"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>Попробовать</button>
+  <button class="tab" data-v="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Мой план</button>
+</div></nav>
+
+<script>
+{
+// сферы: id, название, вакансий (пример), кого ищут
+const DEM=[
+ ['med','Медицина',46,'медсёстры, фельдшеры, лаборанты, врачи'],
+ ['edu','Образование',38,'учителя, педагоги допобразования, тренеры'],
+ ['energy','Энергетика и ЖКХ',31,'электрики, инженеры, диспетчеры'],
+ ['agro','Агро и переработка',27,'агрономы, технологи, механизаторы'],
+ ['fin','Финансы',19,'кредитные специалисты, бухгалтеры, аналитики'],
+ ['it','IT и цифра',14,'поддержка, разработчики, специалисты по данным']
+];
+const NEW=[['Цифровой помощник бизнеса','сайты, онлайн-запись, реклама для местных магазинов'],['Медиа о городе','новости, видео, афиша — пока этого нет'],['Агротехнолог','теплицы, датчики, дроны на полях'],['Организатор событий','концерты, фестивали, спорт'],['Энергоаудитор','как домам и школам тратить меньше тепла']];
+// лестницы: [уровень, годы, что делаешь, влияние], hi — где многие думают, что потолок
+const LAD={
+ fin:{n:'Финансы',myth:'Думают: <b>«стану банкиром в отделении — и всё»</b>. На деле отделение — только третья ступень.',ceil:2,L:[
+  ['Стажёр, операционист','0–1 год','Работаешь с клиентами, учишься продуктам банка','себя'],
+  ['Кредитный специалист','1–3 года','Решаешь, кому дать деньги на бизнес и жильё','клиентов'],
+  ['Руководитель отделения','3–6 лет','Ведёшь команду, отвечаешь за отделение','команду'],
+  ['Директор филиала по области','6–10 лет','Решаешь, какие отрасли региона получат кредиты','регион'],
+  ['Свой фонд или финтех-компания','10+ лет','Инвестируешь в бизнес своего города, создаёшь сервисы и рабочие места','город и страну']]},
+ med:{n:'Медицина',myth:'Думают: <b>«буду медсестрой, выше не прыгнешь»</b>. А это вход в одну из самых длинных лестниц.',ceil:1,L:[
+  ['Медсестра, медбрат','0–2 года','Ухаживаешь за пациентами, учишься на практике','пациентов'],
+  ['Старшая медсестра или фельдшер','2–5 лет','Отвечаешь за отделение или пункт в посёлке','отделение'],
+  ['Врач (после учёбы)','5–10 лет','Ставишь диагнозы, ведёшь пациентов','людей'],
+  ['Заведующий отделением','10–15 лет','Решаешь, какую технику купить и как лечить в городе','больницу'],
+  ['Главврач, своя клиника, управление здравоохранения','15+ лет','Отвечаешь за здоровье целого города или области','регион']]},
+ edu:{n:'Образование',myth:'Думают: <b>«учитель — это навсегда одно и то же»</b>. На деле отсюда растут директора, авторы методик и основатели школ.',ceil:1,L:[
+  ['Вожатый, помощник педагога','0–2 года','Работаешь с детьми, пробуешь себя','детей'],
+  ['Учитель или тренер','2–5 лет','Ведёшь свои классы и секции','классы'],
+  ['Методист, завуч','5–8 лет','Решаешь, как учат во всей школе','школу'],
+  ['Директор школы или центра','8–12 лет','Строишь команду, меняешь школу','район'],
+  ['Своя школа, отдел образования, автор программы','12+ лет','Меняешь, как учатся тысячи детей','город и регион']]},
+ energy:{n:'Энергетика',myth:'Думают: <b>«электрик — это просто рабочий»</b>. Но без них город не живёт, а лестница ведёт до руководства энергосистемой.',ceil:1,L:[
+  ['Электромонтёр','0–2 года','Обслуживаешь сети и подстанции','участок'],
+  ['Мастер участка','2–5 лет','Ведёшь бригаду','бригаду'],
+  ['Инженер, диспетчер','5–8 лет','Управляешь светом и теплом в районах','район'],
+  ['Главный энергетик предприятия или города','8–12 лет','Решаешь, как городу пережить зиму','город'],
+  ['Директор энергокомпании, своя компания (солнечные станции, энергоаудит)','12+ лет','Строишь энергетику будущего в регионе','регион']]},
+ agro:{n:'Агро',myth:'Думают: <b>«село — значит тяжёлая работа и тупик»</b>. А современное агро — технологии, дроны и экспорт.',ceil:0,L:[
+  ['Помощник агронома, механизатор','0–2 года','Работаешь в поле и с техникой','поле'],
+  ['Агроном, технолог','2–5 лет','Решаешь, что сажать и как перерабатывать','хозяйство'],
+  ['Управляющий фермой','5–8 лет','Ведёшь людей, землю и деньги','предприятие'],
+  ['Директор агрохолдинга','8–12 лет','Отвечаешь за тысячи гектаров и сотни работников','район'],
+  ['Свой бренд продуктов, экспорт','12+ лет','Продукты твоего края продаются в других странах','страну']]},
+ it:{n:'IT',myth:'Думают: <b>«в IT можно только в столице»</b>. Код работает одинаково отовсюду.',ceil:1,L:[
+  ['Техподдержка, стажёр','0–1 год','Помогаешь людям и бизнесу с техникой','клиентов'],
+  ['Junior-разработчик','1–3 года','Пишешь код в команде, часто удалённо','проект'],
+  ['Senior, тимлид','3–7 лет','Ведёшь команду и архитектуру продукта','команду'],
+  ['Технический директор','7–10 лет','Решаешь, на чём строится вся компания','компанию'],
+  ['Свой IT-офис в городе','10+ лет','Нанимаешь местных ребят, работаешь на весь мир','город и мир']]}
+};
+const TRY=[
+ ['Задача','energy','Энергосети города','Придумай, как жителям сообщать об отключениях','Нужен простой бот или страница. Лучшие идеи реально запустят.'],
+ ['День в профессии','med','Городская больница','Один день рядом с фельдшером скорой','Увидишь работу изнутри и поговоришь с врачами.'],
+ ['Стажировка','fin','Отделение банка','Летняя стажировка на 4 недели','Работа с клиентами и знакомство с кредитным отделом.'],
+ ['Задача','agro','Фермерское хозяйство','Сними видео о ферме для продаж','Хозяйство хочет продавать продукты напрямую горожанам.'],
+ ['День в профессии','edu','Школа и детский центр','Проведи занятие для младших','С поддержкой педагога: сам выбираешь тему.'],
+ ['Задача','it','Местное кафе','Сделай онлайн-меню и запись столов','Небольшой реальный проект в портфолио.'],
+ ['Стажировка','energy','Котельная и ЖКХ','Практика с инженером','Как городу дают тепло зимой и кто за это отвечает.']
+];
+const K='tochka-rosta-v2';
+let st={v:'dem',lad:'fin',tf:'all',plan:[],city:'Мой город'};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&hd.plan)Object.assign(st,hd);
+window.claude?.hot?.snapshot?.(()=>st);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=t=>st.plan.some(p=>p.t===t);
+const toggle=(t,src)=>{const i=st.plan.findIndex(p=>p.t===t);if(i<0)st.plan.push({t,src,d:false});else st.plan.splice(i,1);save()};
+
+function dem(){
+  const mx=Math.max(...DEM.map(d=>d[2]));
+  $('dem').innerHTML=DEM.map(d=>`<button class="dm" data-lad="${d[0]}"><b>${d[1]}</b><span class="n">${d[2]} мест</span><span class="tr"><i style="width:${d[2]/mx*100}%"></i></span><small>Ищут: ${d[3]}</small></button>`).join('');
+  $('new').innerHTML=NEW.map(n=>`<div class="nw"><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+}
+function lad(){
+  const L=LAD[st.lad];
+  $('ladChips').innerHTML=Object.entries(LAD).map(([k,v])=>`<button class="chip ${k===st.lad?'on':''}" data-l="${k}" role="tab" aria-selected="${k===st.lad}">${v.n}</button>`).join('');
+  $('myth').innerHTML=L.myth;
+  $('lad').innerHTML=L.L.map((l,i)=>{const goal=`Дорасти до: ${l[0]} (${L.n})`;const cls=i===L.L.length-1?'peak':i<=L.ceil?'':'hi';
+    return `<li class="lv ${cls}"><div class="dot">${i+1}</div><div><div class="box"><h3>${l[0]}</h3><p class="muted">${l[2]}</p><div class="meta"><span class="pill">${l[1]}</span><span class="pill inf">Влияешь на: ${l[3]}</span></div>
+    <button class="btn sm add ${has(goal)?'on':''}" data-goal="${esc(goal)}">${has(goal)?'Моя цель ✓':'Сделать целью'}</button></div></div></li>${i===L.ceil?'<li class="ceil">здесь многие останавливаются</li>':''}`}).join('');
+}
+function tri(){
+  const f=[['all','Все'],...Object.entries(LAD).map(([k,v])=>[k,v.n])];
+  $('tryChips').innerHTML=f.map(([k,n])=>`<button class="chip ${k===st.tf?'on':''}" data-tf="${k}">${n}</button>`).join('');
+  const L=TRY.filter(t=>st.tf==='all'||t[1]===st.tf);
+  $('tries').innerHTML=L.map(t=>{const id=`${t[3]} — ${t[2]}`;const c=t[0]==='Задача'?'k':t[0]==='Стажировка'?'s':'';
+    return `<article class="op"><span class="tag ${c}">${t[0]}</span><h3>${t[3]}</h3><div class="who">${t[2]}</div><p class="muted">${t[4]}</p><button class="btn sm ${has(id)?'on':''}" data-try="${esc(id)}">${has(id)?'В плане ✓':'Хочу попробовать'}</button></article>`}).join('')||'<p class="muted">Пока нет предложений в этой сфере.</p>';
+}
+function plan(){
+  const g=st.plan.filter(p=>p.src==='goal');
+  $('goal').innerHTML=g.length?`<span class="muted">Моя цель</span><h3>${esc(g[g.length-1].t.replace('Дорасти до: ',''))}</h3><span class="muted">Выполнено шагов: ${st.plan.filter(p=>p.d).length} из ${st.plan.length}</span>`
+    :`<span class="muted">Цели пока нет</span><h3>Выбери ступень во вкладке «Лестницы»</h3>`;
+  $('plan').innerHTML=st.plan.length?st.plan.map((p,i)=>`<li class="step ${p.d?'done':''}"><input type="checkbox" id="p-${i}" data-p="${i}" ${p.d?'checked':''}><label for="p-${i}">${esc(p.t)}</label><button class="x" data-rm="${i}" aria-label="Удалить">×</button></li>`).join('')
+    :'<li class="muted">Добавь цель из «Лестниц» и задачу из «Попробовать» — они появятся здесь.</li>';
+}
+const R={dem,lad,try:tri,plan};
+function show(v){
+  st.v=v;Object.keys(R).forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-current',b.dataset.v===v?'page':'false')});
+  $('hero').style.display=v==='dem'?'grid':'none';
+  R[v]();save();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.v)return show(d.v);
+  if(d.lad){st.lad=d.lad;return show('lad')}
+  if(d.l){st.lad=d.l;lad();return save()}
+  if(d.goal){toggle(d.goal,'goal');return lad()}
+  if(d.tf){st.tf=d.tf;tri();return save()}
+  if(d.try){toggle(d.try,'try');return tri()}
+  if(d.rm){st.plan.splice(+d.rm,1);plan();return save()}
+  if(t.id==='addStep'){const v=$('newStep').value.trim();if(v){st.plan.push({t:v,src:'own',d:false});$('newStep').value='';plan();save()}}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.p){st.plan[+t.dataset.p].d=t.checked;plan();save()}});
+$('city').addEventListener('input',e=>{st.city=e.target.value;save()});
+$('newStep').addEventListener('keydown',e=>{if(e.key==='Enter')$('addStep').click()});
+$('city').value=st.city;
+show(R[st.v]?st.v:'dem');
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
