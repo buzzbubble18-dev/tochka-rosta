@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Точка роста</title>
-<meta name="claude:search" content="Сайт-приложение для подростков о работе и росте в родном городе. Показывает, какие специалисты нужны городу, карьерные лестницы от первой работы до самого верха с отметкой мнимого потолка, задачи и стажировки от местных компаний и личный план. Тёмно-зелёная шапка с иллюстрацией лестницы-ростка, нижнее меню вкладок. Карьерный навигатор, профориентация, карта спроса.">
-<meta name="theme-color" content="#0f3d2e">
+<meta name="claude:search" content="Мобильное приложение для молодёжи о работе и росте в родном городе Казахстана. Выбираешь город и профессию, смотришь на карте местные компании и специалистов, откликаешься на стажировки и мини-задания, записываешься на 20-минутную встречу со специалистом, читаешь истории и следишь за прогрессом в профиле. Белый и зелёный цвета, системный шрифт, нижнее меню из пяти вкладок. Карьерная платформа, карта вакансий, наставничество.">
+<meta name="theme-color" content="#0f8a47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,303 +13,538 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#10261d,#e6f1eb);--soft:light-dark(#566a61,#9db3a8);--card:light-dark(#f1f6f2,#12261d);--line:light-dark(#dbe5df,#213d31);--main:#0f3d2e;--lime:#c8f169;--acc:#ff5a36}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.1;margin:0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.app{max-width:620px;margin:0 auto;min-height:100%;padding-bottom:90px}
-.top{background:var(--main);color:#fff;padding:14px 18px 0;padding-top:max(14px,env(safe-area-inset-top,0px))}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:700;font-size:17px;white-space:nowrap}
-.city{display:flex;align-items:center;gap:6px;background:#ffffff1f;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
-.city input{background:transparent;border:0;color:#fff;width:7em;font-size:16px;padding:6px 0}
-.city input:focus{outline:none}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:end;margin-top:14px}
-.hero h1{font-size:clamp(24px,6vw,34px);padding-bottom:20px}
-.hero h1 em{font-style:normal;color:var(--lime)}
-.hero svg{width:100%;height:auto;display:block}
-main{padding:20px 18px}
+:root{color-scheme:light;--g:#0f8a47;--gd:#0a5c30;--gl:#e7f6ed;--gm:#bfe8cf;--ink:#0f1a14;--soft:#66756c;--line:#e4ebe6;--bg:#ffffff;--bg2:#f5f8f6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Roboto,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.view{position:fixed;inset:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
 .view[hidden]{display:none}
-.muted{color:var(--soft)}
-.lead{margin:6px 0 16px}
-.h2{font-size:24px}
-.sec{font-size:19px;margin:26px 0 12px}
-.dem{display:grid;gap:10px}
-.dm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--card);border:0;border-radius:14px;padding:12px 14px;text-align:left;width:100%}
-.dm b{font-weight:700}
-.dm .n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc)}
-.dm .tr{grid-column:1/-1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
-.dm .tr i{display:block;height:100%;background:var(--main);border-radius:9px}
-:root[data-theme=dark] .dm .tr i{background:var(--lime)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dm .tr i{background:var(--lime)}}
-.dm small{grid-column:1/-1;color:var(--soft);font-size:13px}
-.new{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.nw{background:var(--lime);color:#173a14;border-radius:14px;padding:12px 14px}
-.nw b{display:block;font-weight:700}
-.nw span{font-size:14px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px 6px;scrollbar-width:none}
-.chip{flex:none;border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px;font-weight:600;white-space:nowrap}
-.chip.on{background:var(--main);border-color:var(--main);color:#fff}
-.myth{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:18px}
-.myth b{color:var(--acc)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 28px}
+.head{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 0}
+.head .wrap{padding-bottom:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.head h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:18px 0 8px}
+.head p{color:#d9f3e3;max-width:34em}
+.sel{display:flex;align-items:center;gap:8px;margin:16px 0 0;background:#ffffff26;border-radius:14px;padding:4px 4px 4px 14px}
+.sel span{font-size:14px;color:#d9f3e3;white-space:nowrap}
+.sel select{flex:1;appearance:none;-webkit-appearance:none;background:#fff;color:var(--ink);border:0;border-radius:11px;padding:11px 36px 11px 12px;font-size:16px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,var(--g) 50%),linear-gradient(135deg,var(--g) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.sky{display:block;width:100%;height:auto;margin-top:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.lift{margin-top:-14px;position:relative;box-shadow:0 8px 24px #0f1a1414}
+.lbl{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px;font-weight:600;white-space:nowrap;background:#fff;min-height:42px}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.count{display:flex;align-items:baseline;gap:10px;margin:18px 0 4px}
+.count b{font-size:46px;line-height:1;font-weight:800;color:var(--g);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.count span{font-weight:600}
+.split{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft);margin-bottom:14px}
+.split i{font-style:normal;font-weight:700;color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--g);color:#fff;border-radius:14px;padding:14px 18px;font-weight:700;font-size:16px;min-height:50px}
+.btn.sec{background:var(--gl);color:var(--gd)}
+.btn.sm{width:auto;padding:9px 14px;min-height:40px;font-size:14px;border-radius:11px}
+.btn:disabled{background:var(--line);color:var(--soft)}
+.h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:28px 0 4px}
+.sub{color:var(--soft);margin-bottom:14px}
 .lad{list-style:none;margin:0;padding:0;position:relative}
-.lad:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:4px;background:var(--line);border-radius:4px}
-.lv{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:0 0 16px}
-.dot{width:42px;height:42px;border-radius:50%;background:var(--card);border:4px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px;position:relative;z-index:1}
-.lv.hi .dot{background:var(--main);border-color:var(--main);color:#fff}
-.lv.peak .dot{background:var(--acc);border-color:var(--acc);color:#fff}
-.box{border:2px solid var(--line);border-radius:16px;padding:12px 14px}
-.lv.hi .box{border-color:var(--main)}
-.lv.peak .box{border-color:var(--acc)}
-.box h3{font-family:Inter,sans-serif;font-size:17px;font-weight:700;line-height:1.3}
-.box p{margin:4px 0 0}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--card)}
-.pill.inf{background:#d3f3ee;color:#0d4a40}
-.ceil{display:flex;align-items:center;gap:10px;margin:2px 0 18px;color:var(--acc);font-weight:700;font-size:14px}
-.ceil:before,.ceil:after{content:"";flex:1;border-top:3px dashed var(--acc)}
-.add{margin-top:6px}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 18px;min-height:46px;font-weight:600}
-.btn.sm{padding:8px 12px;min-height:42px;font-size:14px}
-.btn.on{background:var(--main)}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.list{display:grid;gap:12px}
-.op{border:2px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px}
-.tag{justify-self:start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--lime);color:#173a14}
-.tag.k{background:#ffd9cc;color:#6b1d08}.tag.s{background:#cfe0ff;color:#12306b}
-.op h3{font-family:Inter,sans-serif;font-size:17px;font-weight:700;line-height:1.3}
-.op p{margin:0}
-.op .btn{justify-self:start}
-.who{font-size:14px;font-weight:600}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.step{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px 14px}
-.step input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin-top:2px}
-.step label{flex:1;cursor:pointer}
-.step.done label{text-decoration:line-through;color:var(--soft)}
-.step .x{background:none;border:0;color:var(--soft);font-size:22px;width:44px;height:44px;margin:-10px -10px -10px 0}
-.goal{background:var(--main);color:#fff;border-radius:16px;padding:16px;display:grid;gap:4px}
-.goal .muted{color:#cfe3d8}
-.goal h3{font-size:20px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
-.f{flex:1}
-.f input{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}
-.biz{background:var(--card);border-radius:16px;padding:16px;margin-top:22px}
-.biz h3{font-size:17px;margin-bottom:6px}
-.note{font-size:13px;color:var(--soft);margin-top:16px}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
-.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.tab{background:none;border:0;padding:8px 2px 10px;min-height:62px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--soft)}
-.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tab.on{color:var(--acc)}
+.lad:before{content:"";position:absolute;left:15px;top:16px;bottom:16px;width:3px;background:var(--gm);border-radius:3px}
+.lv{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding-bottom:12px}
+.lv .n{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--gm);display:grid;place-items:center;font-weight:800;font-size:14px;position:relative;color:var(--gd)}
+.lv.up .n{background:var(--g);border-color:var(--g);color:#fff}
+.lv .t{font-weight:700}
+.lv .d{font-size:14px;color:var(--soft)}
+.lv .m{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--gd);background:var(--gl);border-radius:999px;padding:2px 9px}
+.ceil{display:flex;align-items:center;gap:8px;margin:0 0 12px 46px;font-size:13px;font-weight:700;color:var(--g)}
+.ceil:after{content:"";flex:1;border-top:2px dashed var(--g)}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.story{flex:none;width:250px;scroll-snap-align:start;text-align:left;background:var(--gl);border-radius:18px;padding:14px;display:grid;gap:8px;align-content:start}
+.story .t{font-weight:700;line-height:1.3}
+.story .d{font-size:14px;color:var(--soft)}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:16px}
+.av.lg{width:72px;height:72px;font-size:26px}
+.who b{display:block;line-height:1.2}
+.who small{color:var(--soft);font-size:13px}
+.demo{font-size:13px;color:var(--soft);margin-top:14px}
+.top{position:sticky;top:0;z-index:4;background:#ffffffee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top,0px) + 12px) 0 10px;border-bottom:1px solid var(--line)}
+.top .wrap{padding-bottom:0}
+.top h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.top .cty{font-size:14px;color:var(--soft);font-weight:600}
+.list{display:grid;gap:12px;margin-top:14px}
+.op{text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:6px}
+.op .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--gl);color:var(--gd);white-space:nowrap}
+.tag.w{background:#fff4d6;color:#7a5200}.tag.s{background:#e3efff;color:#1b4b8f}.tag.e{background:#f1e6ff;color:#5b2690}.tag.c{background:#ffe6e0;color:#8f2b12}
+.op .t{font-weight:700;font-size:17px;line-height:1.3}
+.op .co{font-size:14px;color:var(--soft)}
+.op .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft)}
+.op .st{font-size:13px;font-weight:700;color:var(--g)}
+.cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cmp{text-align:left;background:var(--bg2);border-radius:16px;padding:12px;display:grid;gap:4px}
+.cmp b{line-height:1.25;font-size:15px}
+.cmp small{color:var(--soft);font-size:13px}
+#mapv{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+#map{position:absolute;inset:0;background:#eef3ef}
+.mtop{position:absolute;left:0;right:0;top:0;z-index:500;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0;pointer-events:none}
+.mtop>*{pointer-events:auto}
+.mtop .chips{margin:0 -16px;padding-bottom:6px}
+.mtop .chip{box-shadow:0 2px 8px #0f1a1424}
+.mbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.mbar .pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 2px 8px #0f1a1424;font-size:15px}
+.mbar .pill small{color:var(--soft);font-weight:600}
+.leg{display:flex;gap:10px;background:#fff;border-radius:999px;padding:8px 12px;box-shadow:0 2px 8px #0f1a1424;font-size:13px;font-weight:600;margin-left:auto}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.mk{width:38px;height:38px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--g);border:3px solid #fff;box-shadow:0 3px 8px #0006;display:grid;place-items:center}
+.mk span{transform:rotate(45deg);color:#fff;font-weight:800;font-size:12px}
+.mk.p{background:#fff;border-color:var(--g);border-radius:50%}
+.mk.p span{color:var(--g)}
+.mk.on{background:var(--gd)}
+.mk.p.on{background:var(--gl)}
+.peek{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;max-width:520px;margin:0 auto;background:#fff;border-radius:20px;padding:14px;box-shadow:0 8px 28px #0f1a1440;display:grid;gap:10px;max-height:55%;overflow:auto}
+.peek[hidden]{display:none}
+.peek .x{position:absolute;top:8px;right:8px}
+.mini{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%;background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600}
+.mini small{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.x{width:40px;height:40px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font-size:22px;line-height:1;color:var(--soft)}
+.sp{text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.sp .d{font-size:14px;color:var(--soft)}
+.slotsn{font-size:13px;font-weight:700;color:var(--g)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fffffff2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tab{height:64px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:10.5px;letter-spacing:-.01em;font-weight:600;color:#8a978f}
+.tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--g)}
+.scrim{position:fixed;inset:0;background:#0f1a1466;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
+.scrim[hidden]{display:none}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+.shh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.sheet h3{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.fact{background:var(--bg2);border-radius:14px;padding:10px 12px}
+.fact small{display:block;color:var(--soft);font-size:12px;font-weight:600}
+.fact b{font-size:15px}
+.blk{margin:14px 0}
+.blk h4{margin:0 0 6px;font-size:15px}
+.blk p,.blk li{color:#2b3a31}
+.blk ul{margin:0;padding-left:20px}
+.path{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.path li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:15px}
+.path b{color:var(--g);font-size:14px}
+.f{display:grid;gap:6px;margin:12px 0}
+.f label{font-size:13px;font-weight:600;color:var(--soft)}
+.f input,.f textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.f textarea{min-height:90px;resize:vertical}
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.day{flex:none;width:58px;border:1.5px solid var(--line);border-radius:14px;padding:8px 0;display:grid;justify-items:center;font-size:13px;color:var(--soft)}
+.day b{font-size:18px;color:var(--ink)}
+.day.on{background:var(--g);border-color:var(--g);color:#d9f3e3}.day.on b{color:#fff}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0 16px}
+.time{border:1.5px solid var(--line);border-radius:12px;padding:10px 0;font-weight:700;min-height:44px}
+.time.on{background:var(--g);border-color:var(--g);color:#fff}
+.time:disabled{color:#b8c2bc;text-decoration:line-through;background:var(--bg2)}
+.prof{display:flex;align-items:center;gap:14px}
+.prof input{border:0;border-bottom:1.5px dashed var(--line);font-size:20px;font-weight:800;padding:4px 0;width:100%;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat{background:var(--gl);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:28px;font-weight:800;color:var(--gd);line-height:1.1}
+.stat small{font-size:13px;color:var(--gd)}
+.lvl{background:var(--g);color:#fff;border-radius:20px;padding:16px}
+.lvl .bar{height:10px;background:#ffffff33;border-radius:9px;overflow:hidden;margin:10px 0 12px}
+.lvl .bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+.ms{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.ms li{display:flex;gap:8px;align-items:center;color:#d9f3e3}
+.ms li.ok{color:#fff;font-weight:600}
+.ms li:before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #ffffff88}
+.ms li.ok:before{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%230f8a47' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#fff}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}
+.it:last-child{border-bottom:0}
+.it .t{font-weight:600;line-height:1.3}
+.it small{display:block;color:var(--soft);font-size:13px}
+.empty{color:var(--soft);font-size:15px;padding:6px 0}
+.cert{border:2px solid var(--g);border-radius:16px;padding:14px;background:linear-gradient(135deg,#fff,var(--gl));margin-bottom:10px}
+.cert small{color:var(--g);font-weight:700;font-size:12px}
+.cert b{display:block;margin:4px 0 2px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;z-index:1100;max-width:90%;text-align:center}
+.toast[hidden]{display:none}
+.leaflet-control-attribution{font-size:10px}
 </style>
 </head>
 <body>
-<div class="app">
-<header class="top">
-  <div class="bar">
-    <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#c8f169"/><path d="M14 22V12" stroke="#0f3d2e" stroke-width="2.5" stroke-linecap="round"/><path d="M14 14c0-4 3-6 6-6 0 4-3 6-6 6zM14 16c0-3-2-5-5-5 0 3 2 5 5 5z" fill="#0f3d2e"/></svg>Точка роста</div>
-    <label class="city" for="city">Город <input id="city" value="Мой город" autocomplete="off"></label>
-  </div>
-  <div class="hero" id="hero">
-    <h1>Потолок выше, <em>чем ты думаешь</em></h1>
-    <svg viewBox="0 0 220 170" role="img" aria-label="Лестница из ступеней-домов, на вершине растёт росток, пунктир показывает мнимый потолок">
-      <path d="M0 170 Q60 120 120 140 T220 120 V170Z" fill="#2c7d5a"/>
-      <g>
-        <rect x="18" y="128" width="40" height="42" fill="#e9f3ec"/><rect x="58" y="104" width="40" height="66" fill="#d6e8dd"/>
-        <rect x="98" y="80" width="40" height="90" fill="#e9f3ec"/><rect x="138" y="56" width="40" height="114" fill="#d6e8dd"/>
-        <rect x="178" y="32" width="42" height="138" fill="#e9f3ec"/>
-      </g>
-      <g fill="#0f3d2e" opacity=".5"><rect x="30" y="140" width="7" height="7"/><rect x="70" y="116" width="7" height="7"/><rect x="70" y="132" width="7" height="7"/><rect x="110" y="92" width="7" height="7"/><rect x="110" y="110" width="7" height="7"/><rect x="150" y="70" width="7" height="7"/><rect x="150" y="88" width="7" height="7"/><rect x="192" y="46" width="7" height="7"/><rect x="192" y="64" width="7" height="7"/></g>
-      <path d="M8 96 H212" stroke="#ff5a36" stroke-width="3" stroke-dasharray="7 6"/>
-      <text x="10" y="90" fill="#ff5a36" font-family="Inter,sans-serif" font-size="11" font-weight="700">«максимум»</text>
-      <path d="M199 32 V10" stroke="#c8f169" stroke-width="4" stroke-linecap="round"/>
-      <path d="M199 18 C199 6 208 0 219 0 C219 12 210 18 199 18Z" fill="#c8f169"/>
-      <path d="M199 24 C199 14 192 8 182 8 C182 18 189 24 199 24Z" fill="#a6d64a"/>
-    </svg>
-  </div>
-</header>
 
-<main>
-  <section class="view" id="v-dem" aria-label="Кто нужен городу">
-    <h2 class="h2">Кто нужен городу прямо сейчас</h2>
-    <p class="muted lead">Работа здесь есть, просто о ней не пишут в соцсетях. Нажми на сферу, чтобы увидеть, до какого уровня в ней можно дорасти.</p>
-    <div class="dem" id="dem"></div>
-    <h3 class="sec">Профессии, которых в городе ещё нет</h3>
-    <p class="muted lead" style="margin-top:-4px">На эти места нет конкурентов: кто начнёт первым, тот и задаст планку.</p>
-    <div class="new" id="new"></div>
-    <p class="note">Цифры и сферы — пример. В рабочей версии их заполняют местные компании, центр занятости и акимат.</p>
-  </section>
-
-  <section class="view" id="v-lad" aria-label="Карьерные лестницы" hidden>
-    <h2 class="h2">Как далеко можно вырасти</h2>
-    <p class="muted lead">Все видят первые две ступени. Мы показываем всю лестницу, и почти все её ступени — в твоём городе и регионе.</p>
-    <div class="chips" id="ladChips" role="tablist" aria-label="Профессии"></div>
-    <div class="myth" id="myth"></div>
+<!-- ГЛАВНАЯ -->
+<section class="view" id="homev">
+  <div class="head"><div class="wrap">
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#fff"/><path d="M14 22V12" stroke="#0f8a47" stroke-width="2.5" stroke-linecap="round"/><path d="M14 14c0-4 3-6 6-6 0 4-3 6-6 6zM14 16c0-3-2-5-5-5 0 3 2 5 5 5z" fill="#0f8a47"/></svg>Точка роста</div>
+    <h1>Расти там, где ты живёшь</h1>
+    <p>Работа, стажировки, мини-задания и встречи со специалистами твоего города. Всё в одном месте.</p>
+    <label class="sel" for="city"><span>Мой город</span><select id="city"></select></label>
+    <svg class="sky" viewBox="0 0 400 70" aria-hidden="true" preserveAspectRatio="none"><path d="M0 70V44h22V30h18v14h14V18h20v26h12V36h18v8h16V22h12V10h14v12h12v22h18V30h22v14h14V24h20v20h12V14h16v30h14V34h20v10h18V26h16v18h14V38h18v32Z" fill="#ffffff2e"/><path d="M0 70V54h30V46h22v8h26V40h18v14h30V48h24v6h28V42h20v12h26V46h22v8h30V40h18v14h26V48h22v6h28v16Z" fill="#ffffff"/></svg>
+  </div></div>
+  <div class="wrap">
+    <div class="card lift">
+      <div class="lbl">Кем хочешь стать?</div>
+      <div class="chips" id="homeDirs"></div>
+      <div class="count"><b id="cnt">0</b><span id="cntTxt"></span></div>
+      <div class="split" id="split"></div>
+      <button class="btn" id="find">Найти возможности</button>
+    </div>
+    <h2 class="h2">Потолок выше, чем кажется</h2>
+    <p class="sub" id="ladSub"></p>
     <ol class="lad" id="lad"></ol>
-  </section>
+    <h2 class="h2">Истории успеха</h2>
+    <p class="sub">Люди, которые построили карьеру в своём регионе.</p>
+    <div class="hs" id="stories"></div>
+    <p class="demo">Компании, специалисты и истории в приложении — демонстрационные примеры.</p>
+  </div>
+</section>
 
-  <section class="view" id="v-try" aria-label="Попробовать" hidden>
-    <h2 class="h2">Попробуй уже сейчас</h2>
-    <p class="muted lead">Местные компании дают подросткам реальные задачи, стажировки и «день в профессии». Это первая ступень и знакомство с теми, кто тебя потом наймёт.</p>
-    <div class="chips" id="tryChips"></div>
-    <div class="list" id="tries"></div>
-    <div class="biz">
-      <h3>Для компаний и предпринимателей</h3>
-      <p class="muted" style="margin:0">Вам нужны люди, а молодёжь не знает, что вы существуете. Опубликуйте здесь свою задачу, стажировку или день открытых дверей и вырастите себе сотрудников заранее.</p>
-    </div>
-    <p class="note">Задачи и компании — примеры.</p>
-  </section>
+<!-- КАРТА -->
+<section class="view" id="mapv" hidden>
+  <div id="map" aria-label="Карта города"></div>
+  <div class="mtop">
+    <div class="mbar"><div class="pill" id="mapCity"></div><div class="leg"><span><i style="background:#0f8a47"></i>Компании</span><span><i style="background:#fff;border:2px solid #0f8a47"></i>Специалисты</span></div></div>
+    <div class="chips" id="mapDirs"></div>
+  </div>
+  <div class="peek" id="peek" hidden></div>
+</section>
 
-  <section class="view" id="v-plan" aria-label="Мой план" hidden>
-    <h2 class="h2" style="margin-bottom:14px">Мой план</h2>
-    <div class="goal" id="goal"></div>
-    <h3 class="sec">Что я делаю</h3>
-    <ul class="steps" id="plan"></ul>
-    <div class="row">
-      <label class="f" for="newStep"><span class="muted" style="font-size:13px">Свой шаг</span><input id="newStep" placeholder="Например: поговорить с главным энергетиком города"></label>
-      <button class="btn" id="addStep">Добавить</button>
-    </div>
-  </section>
-</main>
-</div>
+<!-- ВОЗМОЖНОСТИ -->
+<section class="view" id="oppsv" hidden>
+  <div class="top"><div class="wrap">
+    <h2>Возможности</h2>
+    <div class="chips" id="oppDirs" style="margin-bottom:8px"></div>
+    <div class="chips" id="oppTypes"></div>
+  </div></div>
+  <div class="wrap">
+    <div class="list" id="opps"></div>
+    <h2 class="h2">Компании города</h2>
+    <p class="sub" id="coSub"></p>
+    <div class="cos" id="cos"></div>
+  </div>
+</section>
+
+<!-- СПЕЦИАЛИСТЫ -->
+<section class="view" id="specv" hidden>
+  <div class="top"><div class="wrap">
+    <h2>Встреча со специалистом</h2>
+    <p class="sub" style="margin:-4px 0 10px">20 минут разговора с человеком, который уже работает по профессии в твоём городе.</p>
+    <div class="chips" id="specDirs"></div>
+  </div></div>
+  <div class="wrap"><div class="list" id="specs"></div></div>
+</section>
+
+<!-- ПРОФИЛЬ -->
+<section class="view" id="mev" hidden>
+  <div class="top"><div class="wrap"><h2 style="margin:0">Мои результаты</h2></div></div>
+  <div class="wrap" style="padding-top:16px">
+    <div class="prof"><div class="av lg" id="meAv" style="background:#0f8a47">Я</div><div style="flex:1"><label for="meName" class="lbl" style="display:block;margin:0">Имя</label><input id="meName" placeholder="Как тебя зовут?" autocomplete="given-name"><div class="lbl" id="meCity" style="margin:6px 0 0"></div></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="lvl" id="lvl"></div>
+    <h2 class="h2">Мои заявки</h2><div id="apps"></div>
+    <h2 class="h2">Запланированные встречи</h2><div id="meets"></div>
+    <h2 class="h2">Обратная связь</h2><div id="fb"></div>
+    <h2 class="h2">Сертификаты и подтверждения</h2><div id="certs"></div>
+    <p class="demo">Демо-версия: всё хранится только на этом телефоне. В рабочей версии заявки получают компании, а отзывы и сертификаты приходят от них.</p>
+  </div>
+</section>
 
 <nav class="tabs" aria-label="Разделы"><div>
-  <button class="tab" data-v="dem"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Спрос</button>
-  <button class="tab" data-v="lad"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4V4"/></svg>Лестницы</button>
-  <button class="tab" data-v="try"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/></svg>Попробовать</button>
-  <button class="tab" data-v="plan"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Мой план</button>
+  <button class="tab on" data-tab="homev"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Главная</button>
+  <button class="tab" data-tab="mapv"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карта</button>
+  <button class="tab" data-tab="oppsv"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Возможности</button>
+  <button class="tab" data-tab="specv"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Специалисты</button>
+  <button class="tab" data-tab="mev"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профиль</button>
 </div></nav>
 
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-// сферы: id, название, вакансий (пример), кого ищут
-const DEM=[
- ['med','Медицина',46,'медсёстры, фельдшеры, лаборанты, врачи'],
- ['edu','Образование',38,'учителя, педагоги допобразования, тренеры'],
- ['energy','Энергетика и ЖКХ',31,'электрики, инженеры, диспетчеры'],
- ['agro','Агро и переработка',27,'агрономы, технологи, механизаторы'],
- ['fin','Финансы',19,'кредитные специалисты, бухгалтеры, аналитики'],
- ['it','IT и цифра',14,'поддержка, разработчики, специалисты по данным']
+const CITIES={'Астана':[51.1282,71.4304],'Алматы':[43.2380,76.9458],'Шымкент':[42.3417,69.5901],'Павлодар':[52.2873,76.9674],'Костанай':[53.2144,63.6246],'Караганда':[49.8047,73.1094],'Актобе':[50.2839,57.1670],'Усть-Каменогорск':[49.9483,82.6275],'Атырау':[47.1068,51.9031],'Петропавловск':[54.8728,69.1430]};
+const DIRS=[['all','Все'],['it','IT'],['fin','Финансы'],['med','Медицина'],['edu','Образование'],['eng','Инженерия'],['biz','Бизнес']];
+const DN=Object.fromEntries(DIRS);
+const AB={it:'IT',fin:'₸',med:'+',edu:'Аа',eng:'⚙',biz:'Б'};
+const TYPES=['Все','Вакансия','Стажировка','Мини-задание','Обучение','Сотрудничество'];
+const TC={'Вакансия':'w','Стажировка':'s','Мини-задание':'','Обучение':'e','Сотрудничество':'c'};
+const COS=[
+ {id:'c1',n:'IT-студия «Код»',d:'it',a:'Делают сайты и приложения для бизнеса области'},
+ {id:'c2',n:'Цифровой центр города',d:'it',a:'Городские онлайн-сервисы и поддержка'},
+ {id:'c3',n:'Региональное отделение банка',d:'fin',a:'Кредиты для бизнеса и жителей'},
+ {id:'c4',n:'Бухгалтерская фирма «Баланс»',d:'fin',a:'Учёт и налоги для малого бизнеса'},
+ {id:'c5',n:'Городская больница',d:'med',a:'Многопрофильная больница и скорая помощь'},
+ {id:'c6',n:'Клиника «Здоровье»',d:'med',a:'Частная клиника, лаборатория'},
+ {id:'c7',n:'Школа-лицей №1',d:'edu',a:'Школа с углублённой математикой'},
+ {id:'c8',n:'Детский технопарк',d:'edu',a:'Робототехника, 3D, программирование для детей'},
+ {id:'c9',n:'Энергоцентр',d:'eng',a:'Электросети и подстанции города'},
+ {id:'c10',n:'Завод металлоконструкций',d:'eng',a:'Производство для строек региона'},
+ {id:'c11',n:'Кофейня «Зерно»',d:'biz',a:'Сеть из трёх кофеен'},
+ {id:'c12',n:'Центр поддержки предпринимателей',d:'biz',a:'Консультации, гранты, обучение бизнесу'}
 ];
-const NEW=[['Цифровой помощник бизнеса','сайты, онлайн-запись, реклама для местных магазинов'],['Медиа о городе','новости, видео, афиша — пока этого нет'],['Агротехнолог','теплицы, датчики, дроны на полях'],['Организатор событий','концерты, фестивали, спорт'],['Энергоаудитор','как домам и школам тратить меньше тепла']];
-// лестницы: [уровень, годы, что делаешь, влияние], hi — где многие думают, что потолок
+const OPPS=[
+ ['o1','c1','Стажировка','Стажёр-фронтендер','Вёрстка страниц для реальных клиентов студии под присмотром разработчика.','Базовые HTML и CSS, желание учиться','2 месяца','Офлайн, 4 часа в день','Стипендия 80 000 ₸'],
+ ['o2','c1','Мини-задание','Сделать лендинг для кофейни','Собрать одностраничный сайт с меню и картой. Лучший вариант запустят.','Любой конструктор или код','1 неделя','Онлайн','Сертификат и отзыв'],
+ ['o3','c2','Мини-задание','Придумай бот для городских услуг','Опиши, как жителю узнать об отключениях воды и света через Telegram.','Идея и простая схема экранов','5 дней','Онлайн','Сертификат'],
+ ['o4','c2','Вакансия','Специалист техподдержки','Помогаешь жителям с городскими онлайн-сервисами.','С 18 лет, грамотная речь','Постоянно','Офлайн, полный день','от 220 000 ₸'],
+ ['o5','c3','Стажировка','Летняя стажировка в банке','Работа с клиентами и знакомство с кредитным отделом.','Студенты 1–4 курса','4 недели','Офлайн','Стипендия'],
+ ['o6','c3','Обучение','Финансовая грамотность для подростков','Бесплатный курс: бюджет, кредиты, инвестиции, мошенники.','14–18 лет','6 занятий','Офлайн','Бесплатно, сертификат'],
+ ['o7','c4','Мини-задание','Таблица учёта для ИП','Сделать понятный шаблон доходов и расходов в Google Таблицах.','Уверенно владеть таблицами','1 неделя','Онлайн','10 000 ₸'],
+ ['o8','c5','Стажировка','День в профессии: скорая помощь','Один день рядом с фельдшером и разговор с врачами.','С 16 лет, согласие родителей','1 день','Офлайн','Подтверждение участия'],
+ ['o9','c5','Вакансия','Младший медперсонал','Работа в отделении параллельно с учёбой в колледже.','Студенты медколледжа','Постоянно','Офлайн, смены','от 180 000 ₸'],
+ ['o10','c6','Сотрудничество','Волонтёр в лаборатории','Помощь с регистрацией пациентов и анализами.','С 17 лет','3 месяца','Офлайн, выходные','Рекомендательное письмо'],
+ ['o11','c7','Мини-задание','Провести урок для младших','Подготовить и провести 20-минутное занятие по любимой теме.','Ученики 9–11 классов','1 занятие','Офлайн','Сертификат'],
+ ['o12','c7','Вакансия','Вожатый летнего лагеря','Работа с детьми в пришкольном лагере.','С 17 лет','1 месяц','Офлайн','150 000 ₸'],
+ ['o13','c8','Обучение','Курс робототехники для наставников','Учишься сам и потом ведёшь группу младших.','Интерес к технике','3 месяца','Офлайн','Бесплатно'],
+ ['o14','c8','Сотрудничество','Помощник преподавателя','Помогаешь на занятиях по 3D-печати и программированию.','Базовые навыки','Учебный год','Офлайн, 2 раза в неделю','Оплата почасовая'],
+ ['o15','c9','Стажировка','Практика с инженером','Как городу дают свет и тепло зимой и кто за это отвечает.','Студенты колледжей и вузов','1 месяц','Офлайн','Стипендия, шанс на работу'],
+ ['o16','c9','Мини-задание','Энергоаудит своей школы','По чек-листу найти, где школа теряет тепло и свет.','Команда 2–4 человека','2 недели','Офлайн','Сертификат и грамота'],
+ ['o17','c10','Вакансия','Ученик сварщика','Оплачиваемое обучение на производстве с наставником.','С 18 лет','Постоянно','Офлайн','от 200 000 ₸'],
+ ['o18','c11','Мини-задание','Контент для соцсетей кофейни','Снять 5 коротких видео о кофейне и людях в ней.','Телефон и идеи','1 неделя','Офлайн и онлайн','15 000 ₸'],
+ ['o19','c11','Вакансия','Бариста','Обучим с нуля, гибкий график для студентов.','С 16 лет','Постоянно','Офлайн, гибко','от 150 000 ₸'],
+ ['o20','c12','Обучение','Школа молодого предпринимателя','Бесплатный курс: от идеи до бизнес-плана и заявки на грант.','14–29 лет','8 недель','Онлайн и офлайн','Бесплатно, сертификат'],
+ ['o21','c12','Сотрудничество','Помощь в организации бизнес-форума','Команда волонтёров молодёжного бизнес-форума города.','Организованность','1 месяц','Офлайн','Сертификат, знакомства']
+].map(o=>({id:o[0],co:o[1],type:o[2],t:o[3],d:o[4],req:o[5],dur:o[6],fmt:o[7],rew:o[8]}));
+const SPECS=[
+ {id:'s1',n:'Арман Жумабеков',r:'Тимлид разработки',co:'c1',d:'it',c:'#2563eb',path:[['2014','Олимпиада по информатике в школе'],['2016','Колледж, первые сайты на заказ'],['2018','Junior в местной студии'],['2023','Тимлид, команда из 6 человек']],tip:'Начни с маленьких проектов для знакомых: портфолио важнее диплома.'},
+ {id:'s2',n:'Дана Сейткали',r:'Аналитик данных',co:'c2',d:'it',c:'#7c3aed',path:[['2017','Матфак регионального университета'],['2019','Стажировка в госоргане'],['2021','Аналитик городских сервисов']],tip:'Разберись в Excel и SQL — это открывает двери почти везде.'},
+ {id:'s3',n:'Ерлан Абенов',r:'Директор отделения банка',co:'c3',d:'fin',c:'#0f766e',path:[['2012','Операционист'],['2015','Кредитный специалист'],['2019','Руководитель отделения']],tip:'Банк — это не только касса. Учись понимать бизнес клиентов.'},
+ {id:'s4',n:'Айжан Нурланова',r:'Главная медсестра',co:'c5',d:'med',c:'#db2777',path:[['2010','Медколледж по госзаказу'],['2013','Медсестра в хирургии'],['2020','Главная медсестра больницы']],tip:'Сходи на день в профессии: сразу поймёшь, твоё это или нет.'},
+ {id:'s5',n:'Тимур Касымов',r:'Учитель физики, методист',co:'c7',d:'edu',c:'#ea580c',path:[['2013','Педагогический университет'],['2015','Учитель физики'],['2021','Методист и тренер олимпиадников']],tip:'Попробуй объяснить тему младшим — так понимаешь, нравится ли учить.'},
+ {id:'s6',n:'Мадина Ахметова',r:'Руководитель технопарка',co:'c8',d:'edu',c:'#0891b2',path:[['2015','Инженер-программист'],['2018','Преподаватель робототехники'],['2022','Руководитель детского технопарка']],tip:'Ищи место, где можно и учиться, и учить других.'},
+ {id:'s7',n:'Нурсултан Байжанов',r:'Главный инженер',co:'c9',d:'eng',c:'#4d7c0f',path:[['2008','Колледж, электромонтёр'],['2012','Мастер участка'],['2017','Инженер-диспетчер'],['2022','Главный инженер энергоцентра']],tip:'Рабочая профессия — не потолок, а самый надёжный старт.'},
+ {id:'s8',n:'Асель Тулегенова',r:'Основательница сети кофеен',co:'c11',d:'biz',c:'#b45309',path:[['2016','Бариста во время учёбы'],['2019','Грант на первую кофейню'],['2024','Три точки и 20 сотрудников']],tip:'Посмотри, чего не хватает в городе. Это и есть твоя ниша.'}
+];
+const STORIES=[
+ {n:'Асель, 27',d:'biz',c:'#b45309',t:'От бариста до трёх кофеен в родном городе',ed:'Экономический колледж',first:'Работала бариста во время учёбы, вела соцсети кофейни',path:'Получила грант на открытие точки, через пять лет у неё три кофейни и 20 сотрудников',tip:'Не жди идеального момента — начни с маленькой точки.'},
+ {n:'Нурсултан, 34',d:'eng',c:'#4d7c0f',t:'Электромонтёр, который стал главным инженером',ed:'Колледж по специальности «электроснабжение»',first:'Практика на подстанции на третьем курсе',path:'Мастер участка, затем инженер-диспетчер, теперь отвечает за свет и тепло всего города',tip:'Учись у старших мастеров — они знают то, чего нет в книгах.'},
+ {n:'Арман, 26',d:'it',c:'#2563eb',t:'Тимлид в IT, не уезжая из города',ed:'Колледж, программирование',first:'Делал сайты для знакомых предпринимателей',path:'Junior в местной студии, затем тимлид команды, которая работает на заказчиков из других стран',tip:'Код работает одинаково из любого города.'},
+ {n:'Айжан, 33',d:'med',c:'#db2777',t:'Главная медсестра в 30 лет',ed:'Медколледж по госзаказу',first:'Волонтёрство в больнице в 10 классе',path:'Медсестра в хирургии, старшая медсестра, затем главная медсестра больницы',tip:'Медицина — это длинная лестница, и все её ступени есть рядом.'}
+];
 const LAD={
- fin:{n:'Финансы',myth:'Думают: <b>«стану банкиром в отделении — и всё»</b>. На деле отделение — только третья ступень.',ceil:2,L:[
-  ['Стажёр, операционист','0–1 год','Работаешь с клиентами, учишься продуктам банка','себя'],
-  ['Кредитный специалист','1–3 года','Решаешь, кому дать деньги на бизнес и жильё','клиентов'],
-  ['Руководитель отделения','3–6 лет','Ведёшь команду, отвечаешь за отделение','команду'],
-  ['Директор филиала по области','6–10 лет','Решаешь, какие отрасли региона получат кредиты','регион'],
-  ['Свой фонд или финтех-компания','10+ лет','Инвестируешь в бизнес своего города, создаёшь сервисы и рабочие места','город и страну']]},
- med:{n:'Медицина',myth:'Думают: <b>«буду медсестрой, выше не прыгнешь»</b>. А это вход в одну из самых длинных лестниц.',ceil:1,L:[
-  ['Медсестра, медбрат','0–2 года','Ухаживаешь за пациентами, учишься на практике','пациентов'],
-  ['Старшая медсестра или фельдшер','2–5 лет','Отвечаешь за отделение или пункт в посёлке','отделение'],
-  ['Врач (после учёбы)','5–10 лет','Ставишь диагнозы, ведёшь пациентов','людей'],
-  ['Заведующий отделением','10–15 лет','Решаешь, какую технику купить и как лечить в городе','больницу'],
-  ['Главврач, своя клиника, управление здравоохранения','15+ лет','Отвечаешь за здоровье целого города или области','регион']]},
- edu:{n:'Образование',myth:'Думают: <b>«учитель — это навсегда одно и то же»</b>. На деле отсюда растут директора, авторы методик и основатели школ.',ceil:1,L:[
-  ['Вожатый, помощник педагога','0–2 года','Работаешь с детьми, пробуешь себя','детей'],
-  ['Учитель или тренер','2–5 лет','Ведёшь свои классы и секции','классы'],
-  ['Методист, завуч','5–8 лет','Решаешь, как учат во всей школе','школу'],
-  ['Директор школы или центра','8–12 лет','Строишь команду, меняешь школу','район'],
-  ['Своя школа, отдел образования, автор программы','12+ лет','Меняешь, как учатся тысячи детей','город и регион']]},
- energy:{n:'Энергетика',myth:'Думают: <b>«электрик — это просто рабочий»</b>. Но без них город не живёт, а лестница ведёт до руководства энергосистемой.',ceil:1,L:[
-  ['Электромонтёр','0–2 года','Обслуживаешь сети и подстанции','участок'],
-  ['Мастер участка','2–5 лет','Ведёшь бригаду','бригаду'],
-  ['Инженер, диспетчер','5–8 лет','Управляешь светом и теплом в районах','район'],
-  ['Главный энергетик предприятия или города','8–12 лет','Решаешь, как городу пережить зиму','город'],
-  ['Директор энергокомпании, своя компания (солнечные станции, энергоаудит)','12+ лет','Строишь энергетику будущего в регионе','регион']]},
- agro:{n:'Агро',myth:'Думают: <b>«село — значит тяжёлая работа и тупик»</b>. А современное агро — технологии, дроны и экспорт.',ceil:0,L:[
-  ['Помощник агронома, механизатор','0–2 года','Работаешь в поле и с техникой','поле'],
-  ['Агроном, технолог','2–5 лет','Решаешь, что сажать и как перерабатывать','хозяйство'],
-  ['Управляющий фермой','5–8 лет','Ведёшь людей, землю и деньги','предприятие'],
-  ['Директор агрохолдинга','8–12 лет','Отвечаешь за тысячи гектаров и сотни работников','район'],
-  ['Свой бренд продуктов, экспорт','12+ лет','Продукты твоего края продаются в других странах','страну']]},
- it:{n:'IT',myth:'Думают: <b>«в IT можно только в столице»</b>. Код работает одинаково отовсюду.',ceil:1,L:[
-  ['Техподдержка, стажёр','0–1 год','Помогаешь людям и бизнесу с техникой','клиентов'],
-  ['Junior-разработчик','1–3 года','Пишешь код в команде, часто удалённо','проект'],
-  ['Senior, тимлид','3–7 лет','Ведёшь команду и архитектуру продукта','команду'],
-  ['Технический директор','7–10 лет','Решаешь, на чём строится вся компания','компанию'],
-  ['Свой IT-офис в городе','10+ лет','Нанимаешь местных ребят, работаешь на весь мир','город и мир']]}
+ it:[['Техподдержка, стажёр','0–1 год','клиентов'],['Junior-разработчик','1–3 года','проект'],['Senior, тимлид','3–7 лет','команду'],['Технический директор','7–10 лет','компанию'],['Свой IT-офис в городе','10+ лет','город и мир']],
+ fin:[['Стажёр, операционист','0–1 год','себя'],['Кредитный специалист','1–3 года','клиентов'],['Руководитель отделения','3–6 лет','команду'],['Директор филиала по области','6–10 лет','регион'],['Свой фонд или финтех','10+ лет','город и страну']],
+ med:[['Медсестра, медбрат','0–2 года','пациентов'],['Старшая медсестра, фельдшер','2–5 лет','отделение'],['Врач','5–10 лет','людей'],['Заведующий отделением','10–15 лет','больницу'],['Главврач, своя клиника','15+ лет','регион']],
+ edu:[['Вожатый, помощник педагога','0–2 года','детей'],['Учитель, тренер','2–5 лет','классы'],['Методист, завуч','5–8 лет','школу'],['Директор школы','8–12 лет','район'],['Своя школа, автор программы','12+ лет','город и регион']],
+ eng:[['Электромонтёр, ученик','0–2 года','участок'],['Мастер участка','2–5 лет','бригаду'],['Инженер, диспетчер','5–8 лет','район'],['Главный инженер','8–12 лет','город'],['Своя инженерная компания','12+ лет','регион']],
+ biz:[['Бариста, продавец, помощник','0–2 года','себя'],['Администратор, менеджер','2–4 года','точку'],['Своё маленькое дело','3–6 лет','команду'],['Сеть точек в области','6–10 лет','регион'],['Свой бренд по стране','10+ лет','страну']]
 };
-const TRY=[
- ['Задача','energy','Энергосети города','Придумай, как жителям сообщать об отключениях','Нужен простой бот или страница. Лучшие идеи реально запустят.'],
- ['День в профессии','med','Городская больница','Один день рядом с фельдшером скорой','Увидишь работу изнутри и поговоришь с врачами.'],
- ['Стажировка','fin','Отделение банка','Летняя стажировка на 4 недели','Работа с клиентами и знакомство с кредитным отделом.'],
- ['Задача','agro','Фермерское хозяйство','Сними видео о ферме для продаж','Хозяйство хочет продавать продукты напрямую горожанам.'],
- ['День в профессии','edu','Школа и детский центр','Проведи занятие для младших','С поддержкой педагога: сам выбираешь тему.'],
- ['Задача','it','Местное кафе','Сделай онлайн-меню и запись столов','Небольшой реальный проект в портфолио.'],
- ['Стажировка','energy','Котельная и ЖКХ','Практика с инженером','Как городу дают тепло зимой и кто за это отвечает.']
-];
-const K='tochka-rosta-v2';
-let st={v:'dem',lad:'fin',tf:'all',plan:[],city:'Мой город'};
+const CEIL={it:1,fin:2,med:1,edu:1,eng:1,biz:1};
+
+const K='tochka-rosta-v3';
+let st={city:'Павлодар',dir:'it',mdir:'all',odir:'all',otype:'Все',sdir:'all',name:'',apps:{},meets:[],tab:'homev'};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const hd=window.claude?.hot?.data;if(hd&&hd.plan)Object.assign(st,hd);
-window.claude?.hot?.snapshot?.(()=>st);
+if(!CITIES[st.city])st.city='Павлодар';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const has=t=>st.plan.some(p=>p.t===t);
-const toggle=(t,src)=>{const i=st.plan.findIndex(p=>p.t===t);if(i<0)st.plan.push({t,src,d:false});else st.plan.splice(i,1);save()};
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const co=id=>COS.find(c=>c.id===id);
+const opp=id=>OPPS.find(o=>o.id===id);
+const spec=id=>SPECS.find(s=>s.id===id);
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const inCity=()=>OPPS.filter(o=>hash(st.city+o.id)%5!==0);
+const specsCity=()=>SPECS.filter(s=>hash(st.city+s.id)%6!==0);
+const dirOf=o=>co(o.co).d;
+const loc=(id,w)=>{const c=CITIES[st.city],h=hash(st.city+'@'+id),a=(h%3600)/3600*Math.PI*2,r=(.15+((h>>12)%1000)/1000*.85)*(w||.045);return [c[0]+Math.sin(a)*r*.65,c[1]+Math.cos(a)*r]};
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)};
+const chips=(arr,cur,key)=>arr.map(([k,n])=>`<button class="chip ${k===cur?'on':''}" data-${key}="${k}">${n}</button>`).join('');
+const oppCard=o=>{const c=co(o.co),a=st.apps[o.id];return `<button class="op" data-opp="${o.id}"><div class="row"><span class="tag ${TC[o.type]}">${o.type}</span>${a?`<span class="st">${a.done?'Выполнено ✓':'Заявка отправлена'}</span>`:''}</div><div class="t">${o.t}</div><div class="co">${c.n}</div><div class="meta"><span>${o.dur}</span><span>${o.fmt}</span><span>${o.rew}</span></div></button>`};
 
-function dem(){
-  const mx=Math.max(...DEM.map(d=>d[2]));
-  $('dem').innerHTML=DEM.map(d=>`<button class="dm" data-lad="${d[0]}"><b>${d[1]}</b><span class="n">${d[2]} мест</span><span class="tr"><i style="width:${d[2]/mx*100}%"></i></span><small>Ищут: ${d[3]}</small></button>`).join('');
-  $('new').innerHTML=NEW.map(n=>`<div class="nw"><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+// ГЛАВНАЯ
+function home(){
+  $('city').innerHTML=Object.keys(CITIES).map(c=>`<option ${c===st.city?'selected':''}>${c}</option>`).join('');
+  $('homeDirs').innerHTML=chips(DIRS.slice(1),st.dir,'hd');
+  const L=inCity().filter(o=>dirOf(o)===st.dir);
+  $('cnt').textContent=L.length;
+  $('cntTxt').textContent=`${pl(L.length,'возможность','возможности','возможностей')} в сфере «${DN[st.dir]}» · ${st.city}`;
+  $('split').innerHTML=TYPES.slice(1).map(t=>[t,L.filter(o=>o.type===t).length]).filter(x=>x[1]).map(([t,n])=>`<span>${t}: <i>${n}</i></span>`).join('')+`<span>Специалистов: <i>${specsCity().filter(s=>s.d===st.dir).length}</i></span>`;
+  $('ladSub').textContent=`Сфера «${DN[st.dir]}»: многие видят только первые ступени. Вот вся лестница — почти все её уровни есть в твоём регионе.`;
+  $('lad').innerHTML=LAD[st.dir].map((l,i)=>`<li class="lv ${i>CEIL[st.dir]?'up':''}"><div class="n">${i+1}</div><div><div class="t">${l[0]}</div><div class="d">${l[1]}</div><span class="m">Влияешь на: ${l[2]}</span></div></li>${i===CEIL[st.dir]?'<li class="ceil">здесь многие останавливаются</li>':''}`).join('');
+  $('stories').innerHTML=STORIES.map((s,i)=>`<button class="story" data-story="${i}"><div class="who"><div class="av" style="background:${s.c}">${s.n[0]}</div><div><b>${s.n}</b><small>${DN[s.d]}</small></div></div><div class="t">${s.t}</div><div class="d">${s.first}</div></button>`).join('');
 }
-function lad(){
-  const L=LAD[st.lad];
-  $('ladChips').innerHTML=Object.entries(LAD).map(([k,v])=>`<button class="chip ${k===st.lad?'on':''}" data-l="${k}" role="tab" aria-selected="${k===st.lad}">${v.n}</button>`).join('');
-  $('myth').innerHTML=L.myth;
-  $('lad').innerHTML=L.L.map((l,i)=>{const goal=`Дорасти до: ${l[0]} (${L.n})`;const cls=i===L.L.length-1?'peak':i<=L.ceil?'':'hi';
-    return `<li class="lv ${cls}"><div class="dot">${i+1}</div><div><div class="box"><h3>${l[0]}</h3><p class="muted">${l[2]}</p><div class="meta"><span class="pill">${l[1]}</span><span class="pill inf">Влияешь на: ${l[3]}</span></div>
-    <button class="btn sm add ${has(goal)?'on':''}" data-goal="${esc(goal)}">${has(goal)?'Моя цель ✓':'Сделать целью'}</button></div></div></li>${i===L.ceil?'<li class="ceil">здесь многие останавливаются</li>':''}`}).join('');
+
+// КАРТА
+let map,layer;
+function mapView(){
+  $('mapCity').innerHTML=`${esc(st.city)} <small>· ${inCity().length} возможностей</small>`;
+  $('mapDirs').innerHTML=chips(DIRS,st.mdir,'md');
+  if(!window.L){$('map').innerHTML='<p style="padding:120px 20px;text-align:center;color:#66756c">Карта загрузится, когда появится интернет.</p>';return}
+  if(!map){
+    map=L.map('map',{zoomControl:false,attributionControl:true}).setView(CITIES[st.city],13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    layer=L.layerGroup().addTo(map);
+    map.on('click',()=>$('peek').hidden=true);
+    map._city=st.city;
+  }
+  setTimeout(()=>map.invalidateSize(),50);
+  if(map._city!==st.city){map.setView(CITIES[st.city],13);map._city=st.city}
+  layer.clearLayers();$('peek').hidden=true;
+  const ok=d=>st.mdir==='all'||st.mdir===d;
+  COS.filter(c=>ok(c.d)).forEach(c=>{
+    const n=inCity().filter(o=>o.co===c.id).length;if(!n)return;
+    const m=L.marker(loc(c.id),{icon:L.divIcon({className:'',html:`<div class="mk"><span>${AB[c.d]}</span></div>`,iconSize:[38,38],iconAnchor:[19,38]}),title:c.n});
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);peekCo(c)});layer.addLayer(m);
+  });
+  specsCity().filter(s=>ok(s.d)).forEach(s=>{
+    const m=L.marker(loc(s.id,.06),{icon:L.divIcon({className:'',html:`<div class="mk p"><span>${ini(s.n)}</span></div>`,iconSize:[38,38],iconAnchor:[19,19]}),title:s.n});
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);peekSpec(s)});layer.addLayer(m);
+  });
 }
-function tri(){
-  const f=[['all','Все'],...Object.entries(LAD).map(([k,v])=>[k,v.n])];
-  $('tryChips').innerHTML=f.map(([k,n])=>`<button class="chip ${k===st.tf?'on':''}" data-tf="${k}">${n}</button>`).join('');
-  const L=TRY.filter(t=>st.tf==='all'||t[1]===st.tf);
-  $('tries').innerHTML=L.map(t=>{const id=`${t[3]} — ${t[2]}`;const c=t[0]==='Задача'?'k':t[0]==='Стажировка'?'s':'';
-    return `<article class="op"><span class="tag ${c}">${t[0]}</span><h3>${t[3]}</h3><div class="who">${t[2]}</div><p class="muted">${t[4]}</p><button class="btn sm ${has(id)?'on':''}" data-try="${esc(id)}">${has(id)?'В плане ✓':'Хочу попробовать'}</button></article>`}).join('')||'<p class="muted">Пока нет предложений в этой сфере.</p>';
+function peekCo(c){
+  const L2=inCity().filter(o=>o.co===c.id);
+  $('peek').innerHTML=`<button class="x" data-close-peek aria-label="Закрыть">×</button><div style="padding-right:44px"><span class="tag">${DN[c.d]}</span><h3 style="font-size:18px;margin-top:6px">${c.n}</h3><p style="color:#66756c;font-size:14px">${c.a}</p></div>${L2.map(o=>`<button class="mini" data-opp="${o.id}"><span>${o.t}<small>${o.type} · ${o.dur}</small></span><span aria-hidden="true">›</span></button>`).join('')}`;
+  $('peek').hidden=false;
 }
-function plan(){
-  const g=st.plan.filter(p=>p.src==='goal');
-  $('goal').innerHTML=g.length?`<span class="muted">Моя цель</span><h3>${esc(g[g.length-1].t.replace('Дорасти до: ',''))}</h3><span class="muted">Выполнено шагов: ${st.plan.filter(p=>p.d).length} из ${st.plan.length}</span>`
-    :`<span class="muted">Цели пока нет</span><h3>Выбери ступень во вкладке «Лестницы»</h3>`;
-  $('plan').innerHTML=st.plan.length?st.plan.map((p,i)=>`<li class="step ${p.d?'done':''}"><input type="checkbox" id="p-${i}" data-p="${i}" ${p.d?'checked':''}><label for="p-${i}">${esc(p.t)}</label><button class="x" data-rm="${i}" aria-label="Удалить">×</button></li>`).join('')
-    :'<li class="muted">Добавь цель из «Лестниц» и задачу из «Попробовать» — они появятся здесь.</li>';
+function peekSpec(s){
+  $('peek').innerHTML=`<button class="x" data-close-peek aria-label="Закрыть">×</button><div class="who" style="padding-right:44px"><div class="av" style="background:${s.c}">${ini(s.n)}</div><div><b>${s.n}</b><small>${s.r} · ${co(s.co).n}</small></div></div><p style="font-size:15px">«${s.tip}»</p><button class="btn" data-spec="${s.id}">Записаться на 20 минут</button>`;
+  $('peek').hidden=false;
 }
-const R={dem,lad,try:tri,plan};
-function show(v){
-  st.v=v;Object.keys(R).forEach(x=>$('v-'+x).hidden=x!==v);
-  document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-current',b.dataset.v===v?'page':'false')});
-  $('hero').style.display=v==='dem'?'grid':'none';
-  R[v]();save();window.scrollTo(0,0);
+
+// ВОЗМОЖНОСТИ
+function opps(){
+  $('oppDirs').innerHTML=chips(DIRS,st.odir,'od');
+  $('oppTypes').innerHTML=chips(TYPES.map(t=>[t,t]),st.otype,'ot');
+  const L2=inCity().filter(o=>(st.odir==='all'||dirOf(o)===st.odir)&&(st.otype==='Все'||o.type===st.otype));
+  $('opps').innerHTML=L2.length?L2.map(oppCard).join(''):'<p class="empty">По этим фильтрам пока ничего нет. Попробуй другую сферу или тип.</p>';
+  const C=COS.filter(c=>(st.odir==='all'||c.d===st.odir)&&inCity().some(o=>o.co===c.id));
+  $('coSub').textContent=`${st.city}: ${C.length} ${pl(C.length,'компания','компании','компаний')} ждут молодых сотрудников.`;
+  $('cos').innerHTML=C.map(c=>{const n=inCity().filter(o=>o.co===c.id).length;return `<button class="cmp" data-co="${c.id}"><span class="tag" style="justify-self:start">${DN[c.d]}</span><b>${c.n}</b><small>${n} ${pl(n,'возможность','возможности','возможностей')}</small></button>`}).join('');
 }
+
+// СПЕЦИАЛИСТЫ
+function specs(){
+  $('specDirs').innerHTML=chips(DIRS,st.sdir,'sd');
+  const L2=specsCity().filter(s=>st.sdir==='all'||s.d===st.sdir);
+  $('specs').innerHTML=L2.length?L2.map(s=>{const free=slotsFor(s).reduce((a,d)=>a+d.t.filter(t=>!taken(s.id,d.k,t)).length,0);
+    return `<button class="sp" data-spec="${s.id}"><div class="who"><div class="av" style="background:${s.c}">${ini(s.n)}</div><div><b>${s.n}</b><small>${s.r} · ${co(s.co).n}</small></div></div><div class="d">«${s.tip}»</div><div class="slotsn">Свободно ${free} ${pl(free,'окно','окна','окон')} на неделе</div></button>`}).join('')
+    :'<p class="empty">В этой сфере пока нет специалистов в твоём городе.</p>';
+}
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function slotsFor(s){
+  const out=[],now=new Date();
+  for(let i=1;out.length<6&&i<12;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(d.getDay()===0)continue;
+    const k=dkey(d),h=hash(s.id+k),all=['10:00','11:30','13:00','15:00','16:30','18:00'];
+    out.push({d,k,t:all.filter((t,j)=>(h>>j)&1||j===h%6)})}
+  return out;
+}
+const taken=(sid,k,t)=>st.meets.some(m=>m.s===sid&&m.k===k&&m.t===t)||(hash(sid+k+t)%4===0);
+
+// ПРОФИЛЬ
+function me(){
+  $('meName').value=st.name;$('meAv').textContent=st.name?ini(st.name):'Я';
+  $('meCity').textContent=`${st.city} · интересует: ${DN[st.dir]}`;
+  const A=Object.entries(st.apps),done=A.filter(([,a])=>a.done);
+  $('stats').innerHTML=[[A.length,'заявок'],[done.length,'выполнено'],[st.meets.length,'встреч']].map(([n,t])=>`<div class="stat"><b>${n}</b><small>${t}</small></div>`).join('');
+  const M=[['Выбрал город и профессию',true],['Первый отклик',A.length>0],['Записался на встречу со специалистом',st.meets.length>0],['Выполнил мини-задание или стажировку',done.length>0],['Три отклика в разных компаниях',new Set(A.map(([id])=>opp(id).co)).size>=3]];
+  const p=M.filter(m=>m[1]).length;
+  $('lvl').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">${['Старт','Разведчик','Пробую','В деле','Растущий','Готов к карьере'][p]}</b><span>${p} из ${M.length}</span></div><div class="bar"><i style="width:${p/M.length*100}%"></i></div><ul class="ms">${M.map(m=>`<li class="${m[1]?'ok':''}">${m[0]}</li>`).join('')}</ul>`;
+  $('apps').innerHTML=A.length?`<div class="card">${A.map(([id,a])=>{const o=opp(id);return `<div class="it"><div><div class="t">${o.t}</div><small>${co(o.co).n} · ${a.date}</small></div>${a.done?'<span class="tag">Выполнено</span>':`<button class="btn sm sec" data-done="${id}">Выполнено</button>`}</div>`}).join('')}</div>`:'<p class="empty">Пока нет заявок. Найди возможность и нажми «Откликнуться».</p>';
+  $('meets').innerHTML=st.meets.length?`<div class="card">${st.meets.map((m,i)=>{const s=spec(m.s);return `<div class="it"><div><div class="t">${s.n}</div><small>${fmtDay(m.k)}, ${m.t} · 20 минут</small></div><button class="btn sm sec" data-cancel="${i}">Отменить</button></div>`}).join('')}</div>`:'<p class="empty">Нет встреч. Выбери специалиста и запишись на 20 минут.</p>';
+  $('fb').innerHTML=done.length?`<div class="card">${done.map(([id])=>{const o=opp(id);return `<div class="it"><div><div class="t">${o.t}</div><small>${co(o.co).n}: ожидаем отзыв компании</small></div></div>`}).join('')}</div>`:'<p class="empty">Отзывы появятся после выполненных заданий.</p>';
+  $('certs').innerHTML=done.length?done.map(([id,a])=>{const o=opp(id);return `<div class="cert"><small>ПОДТВЕРЖДЕНИЕ УЧАСТИЯ</small><b>${o.t}</b><div style="font-size:14px;color:#66756c">${co(o.co).n} · ${a.doneDate||a.date}${st.name?' · '+esc(st.name):''}</div></div>`}).join(''):'<p class="empty">Выполни мини-задание, и здесь появится подтверждение.</p>';
+}
+const fmtDay=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})};
+const today=()=>new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+
+// ЛИСТЫ
+function sheet(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('scrim').hidden=false;$('sheet').scrollTop=0}
+const closeSheet=()=>$('scrim').hidden=true;
+function openOpp(id){
+  const o=opp(id),c=co(o.co),a=st.apps[id];
+  sheet(`<div class="shh"><div><span class="tag ${TC[o.type]}">${o.type}</span><h3 style="margin-top:8px">${o.t}</h3><div style="color:#66756c">${c.n}</div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="facts"><div class="fact"><small>Длительность</small><b>${o.dur}</b></div><div class="fact"><small>Формат</small><b>${o.fmt}</b></div><div class="fact"><small>Вознаграждение</small><b>${o.rew}</b></div><div class="fact"><small>Сфера</small><b>${DN[c.d]}</b></div></div>
+  <div class="blk"><h4>Задача</h4><p>${o.d}</p></div>
+  <div class="blk"><h4>Требования</h4><p>${o.req}</p></div>
+  <div class="blk"><h4>О компании</h4><p>${c.a}. ${esc(st.city)}.</p></div>
+  <div class="blk"><h4>Контакты</h4><p>Отдел кадров компании, ответ в течение 3 дней.</p></div>
+  ${a?`<button class="btn" disabled>${a.done?'Выполнено ✓':'Заявка отправлена ✓'}</button>`:`<button class="btn" data-apply="${id}">Откликнуться</button>`}`);
+}
+function openApply(id){
+  const o=opp(id);
+  sheet(`<div class="shh"><div><h3>Отклик</h3><div style="color:#66756c">${o.t} · ${co(o.co).n}</div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <form id="applyF"><div class="f"><label for="aName">Имя</label><input id="aName" required value="${esc(st.name)}" autocomplete="given-name"></div>
+  <div class="f"><label for="aAge">Возраст</label><input id="aAge" type="number" inputmode="numeric" min="12" max="35" placeholder="16"></div>
+  <div class="f"><label for="aMsg">Почему тебе это интересно?</label><textarea id="aMsg" placeholder="Пара предложений о себе"></textarea></div>
+  <button class="btn" type="submit">Отправить заявку</button></form>`);
+  $('applyF').addEventListener('submit',e=>{e.preventDefault();const n=$('aName').value.trim();if(!n)return;st.name=n;st.apps[id]={date:today(),done:false};save();closeSheet();rerender();toast('Заявка сохранена в профиле')});
+}
+let pick={};
+function openSpec(id){
+  const s=spec(id),S=slotsFor(s);if(!pick.s||pick.s!==id)pick={s:id,k:S[0].k,t:null};
+  const day=S.find(d=>d.k===pick.k)||S[0];
+  sheet(`<div class="shh"><div class="who"><div class="av lg" style="background:${s.c}">${ini(s.n)}</div><div><h3 style="font-size:20px">${s.n}</h3><div style="color:#66756c">${s.r}</div><div style="color:#66756c;font-size:14px">${co(s.co).n}</div></div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <div class="blk"><h4>Путь в профессии</h4><ul class="path">${s.path.map(p=>`<li><b>${p[0]}</b><span>${p[1]}</span></li>`).join('')}</ul></div>
+  <div class="blk"><h4>Совет</h4><p>«${s.tip}»</p></div>
+  <div class="blk"><h4>Записаться на 20 минут</h4></div>
+  <div class="days">${S.map(d=>`<button class="day ${d.k===day.k?'on':''}" data-day="${d.k}">${d.d.toLocaleDateString('ru-RU',{weekday:'short'})}<b>${d.d.getDate()}</b></button>`).join('')}</div>
+  <div class="times">${day.t.map(t=>`<button class="time ${pick.t===t?'on':''}" data-time="${t}" ${taken(id,day.k,t)?'disabled':''}>${t}</button>`).join('')}</div>
+  <button class="btn" data-book ${pick.t?'':'disabled'}>${pick.t?`Записаться: ${fmtDay(day.k)}, ${pick.t}`:'Выбери время'}</button>`);
+}
+function openStory(i){
+  const s=STORIES[i];
+  sheet(`<div class="shh"><div class="who"><div class="av lg" style="background:${s.c}">${s.n[0]}</div><div><h3 style="font-size:20px">${s.n}</h3><div style="color:#66756c">${DN[s.d]} · ${esc(st.city)} и регион</div></div></div><button class="x" data-close aria-label="Закрыть">×</button></div>
+  <h3 style="font-size:19px;margin:6px 0 12px">${s.t}</h3>
+  <div class="blk"><h4>Образование</h4><p>${s.ed}</p></div>
+  <div class="blk"><h4>Первые шаги</h4><p>${s.first}</p></div>
+  <div class="blk"><h4>Путь</h4><p>${s.path}</p></div>
+  <div class="blk"><h4>Совет начинающим</h4><p>«${s.tip}»</p></div>
+  <button class="btn sec" data-gospec="${s.d}">Найти специалиста в этой сфере</button>
+  <p class="demo">Пример истории. В рабочей версии здесь будут реальные люди вашего города.</p>`);
+}
+function openCo(id){
+  const c=co(id),L2=inCity().filter(o=>o.co===id);
+  sheet(`<div class="shh"><div><span class="tag">${DN[c.d]}</span><h3 style="margin-top:8px">${c.n}</h3><div style="color:#66756c">${c.a}</div></div><button class="x" data-close aria-label="Закрыть">×</button></div><div class="list">${L2.map(oppCard).join('')||'<p class="empty">Сейчас нет открытых возможностей.</p>'}</div>`);
+}
+
+const R={homev:home,mapv:mapView,oppsv:opps,specv:specs,mev:me};
+function rerender(){R[st.tab]()}
+function go(tab){
+  st.tab=tab;Object.keys(R).forEach(v=>$(v).hidden=v!==tab);
+  document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false')});
+  R[tab]();$(tab).scrollTop=0;save();
+}
+
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.v)return show(d.v);
-  if(d.lad){st.lad=d.lad;return show('lad')}
-  if(d.l){st.lad=d.l;lad();return save()}
-  if(d.goal){toggle(d.goal,'goal');return lad()}
-  if(d.tf){st.tf=d.tf;tri();return save()}
-  if(d.try){toggle(d.try,'try');return tri()}
-  if(d.rm){st.plan.splice(+d.rm,1);plan();return save()}
-  if(t.id==='addStep'){const v=$('newStep').value.trim();if(v){st.plan.push({t:v,src:'own',d:false});$('newStep').value='';plan();save()}}
+  if(e.target===$('scrim'))return closeSheet();
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab)return go(d.tab);
+  if('close' in d)return closeSheet();
+  if('closePeek' in d)return $('peek').hidden=true;
+  if(d.hd){st.dir=d.hd;home();return save()}
+  if(b.id==='find'){st.odir=st.dir;st.otype='Все';return go('oppsv')}
+  if(d.md){st.mdir=d.md;mapView();return save()}
+  if(d.od){st.odir=d.od;opps();return save()}
+  if(d.ot){st.otype=d.ot;opps();return save()}
+  if(d.sd){st.sdir=d.sd;specs();return save()}
+  if(d.opp)return openOpp(d.opp);
+  if(d.apply)return openApply(d.apply);
+  if(d.co)return openCo(d.co);
+  if(d.story)return openStory(+d.story);
+  if(d.gospec){closeSheet();st.sdir=d.gospec;return go('specv')}
+  if(d.spec){pick={};return openSpec(d.spec)}
+  if(d.day){pick.k=d.day;pick.t=null;return openSpec(pick.s)}
+  if(d.time){pick.t=d.time;return openSpec(pick.s)}
+  if('book' in d&&pick.t){st.meets.push({s:pick.s,k:pick.k,t:pick.t});save();const s=spec(pick.s);closeSheet();rerender();return toast(`Встреча с ${s.n.split(' ')[0]}: ${fmtDay(pick.k)}, ${pick.t}`)}
+  if(d.done){st.apps[d.done].done=true;st.apps[d.done].doneDate=today();save();me();return toast('Отлично! Подтверждение появилось ниже')}
+  if(d.cancel){st.meets.splice(+d.cancel,1);save();return me()}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.p){st.plan[+t.dataset.p].d=t.checked;plan();save()}});
-$('city').addEventListener('input',e=>{st.city=e.target.value;save()});
-$('newStep').addEventListener('keydown',e=>{if(e.key==='Enter')$('addStep').click()});
-$('city').value=st.city;
-show(R[st.v]?st.v:'dem');
+$('city').addEventListener('change',e=>{st.city=e.target.value;save();home()});
+$('meName').addEventListener('input',e=>{st.name=e.target.value;$('meAv').textContent=st.name?ini(st.name):'Я';save()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+go(R[st.tab]?st.tab:'homev');
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
